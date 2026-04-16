@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Engineering Issues in Interactive Installation Art</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap');
+
+  :root {
+    --accent: #a78bfa;
+    --accent-bright: #c4b5fd;
+    --accent-dim: #7c3aed;
+    --surface: rgba(255,255,255,0.06);
+    --text-primary: #f1f0f5;
+    --text-secondary: #a8a6b0;
+    --gradient-start: #1e1b4b;
+    --gradient-end: #0f0a1e;
+  }
+
+  .reveal-viewport {
+    background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 60%, #160d2e 100%);
+  }
+
+  .reveal {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 32px;
+    color: var(--text-primary);
+  }
+
+  .reveal h1, .reveal h2, .reveal h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: none;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .reveal h1 { font-size: 2.2em; }
+  .reveal h2 { font-size: 1.5em; margin-bottom: 0.6em; }
+  .reveal h3 { font-size: 1.1em; color: var(--accent-bright); font-weight: 500; }
+
+  .reveal p, .reveal li {
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .reveal ul { list-style: none; padding-left: 0; }
+  .reveal ul li {
+    position: relative;
+    padding-left: 1.4em;
+    margin-bottom: 0.5em;
+  }
+  .reveal ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .reveal .slide-number { color: var(--accent); font-size: 14px; }
+
+  /* ── Title slide ── */
+  .title-slide h1 {
+    font-size: 1.8em;
+    background: linear-gradient(135deg, var(--accent-bright), #818cf8, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.3em;
+  }
+  .title-slide .authors {
+    font-size: 0.55em;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 0.2em;
+  }
+  .title-slide .meta {
+    font-size: 0.45em;
+    color: var(--accent);
+    margin-top: 1.8em;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .title-slide .divider {
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 1em auto;
+  }
+
+  /* ── Accent label ── */
+  .section-label {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(167, 139, 250, 0.1);
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    padding: 0.25em 0.9em;
+    border-radius: 100px;
+    margin-bottom: 0.6em;
+  }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    gap: 0.6em;
+    margin-top: 0.5em;
+  }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.7em 0.8em;
+    text-align: left;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(167, 139, 250, 0.35); }
+  .card .card-icon {
+    font-size: 1.4em;
+    margin-bottom: 0.2em;
+    display: block;
+  }
+  .card h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6em;
+    font-weight: 600;
+    color: var(--accent-bright);
+    margin: 0 0 0.3em 0;
+  }
+  .card p {
+    font-size: 0.48em;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ── Quote block ── */
+  .quote-block {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 0.6em 1em;
+    margin: 0.6em 0;
+    font-size: 0.7em;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .quote-block cite {
+    display: block;
+    font-style: normal;
+    font-size: 0.82em;
+    color: var(--accent);
+    margin-top: 0.4em;
+  }
+
+  /* ── Flow diagram ── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0.8em auto;
+    flex-wrap: nowrap;
+  }
+  .flow-box {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 0.5em 0.8em;
+    text-align: center;
+    min-width: 140px;
+  }
+  .flow-box.accent-box {
+    background: rgba(167, 139, 250, 0.12);
+    border-color: rgba(167, 139, 250, 0.35);
+  }
+  .flow-box .flow-icon { font-size: 1.3em; display: block; margin-bottom: 0.15em; }
+  .flow-box .flow-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.55em;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .flow-box .flow-desc {
+    font-size: 0.4em;
+    color: var(--text-secondary);
+    margin-top: 0.15em;
+  }
+  .flow-arrow {
+    font-size: 1.2em;
+    color: var(--accent);
+    padding: 0 0.3em;
+    flex-shrink: 0;
+  }
+
+  /* ── Stakeholder diagram ── */
+  .stakeholder-row {
+    display: flex;
+    justify-content: center;
+    gap: 1.2em;
+    margin-top: 0.6em;
+  }
+  .stakeholder {
+    text-align: center;
+    width: 200px;
+  }
+  .stakeholder .s-icon {
+    font-size: 2em;
+    display: block;
+    margin-bottom: 0.15em;
+  }
+  .stakeholder .s-role {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.55em;
+    font-weight: 600;
+    color: var(--accent-bright);
+  }
+  .stakeholder .s-desc {
+    font-size: 0.42em;
+    color: var(--text-secondary);
+    margin-top: 0.2em;
+    line-height: 1.5;
+  }
+
+  /* ── Tag / pill list ── */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    justify-content: center;
+    margin-top: 0.5em;
+  }
+  .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.48em;
+    font-weight: 500;
+    padding: 0.35em 0.9em;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-primary);
+  }
+  .tag.commercial { border-color: rgba(251, 191, 36, 0.4); color: #fbbf24; }
+  .tag.opensource { border-color: rgba(52, 211, 153, 0.4); color: #34d399; }
+  .tag.custom { border-color: rgba(167, 139, 250, 0.4); color: var(--accent-bright); }
+
+  /* ── Highlight number ── */
+  .big-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-bright), #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  /* ── Takeaway list ── */
+  .takeaway-list {
+    text-align: left;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .takeaway-list li {
+    font-size: 0.68em;
+    margin-bottom: 0.55em;
+  }
+  .takeaway-list li strong {
+    color: var(--accent-bright);
+  }
+
+  /* ── End slide ── */
+  .end-slide h2 {
+    font-size: 2em;
+    background: linear-gradient(135deg, var(--accent-bright), #818cf8, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .end-slide p {
+    color: var(--text-secondary);
+    font-size: 0.65em;
+  }
+
+  /* ── Subtle glow decoration ── */
+  .glow-orb {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Responsive font for smaller displays ── */
+  @media (max-width: 900px) {
+    .reveal { font-size: 24px; }
+  }
+
+  .reveal .slides section { padding: 0.4em; }
+
+  /* ── Two-column layout ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1em;
+    align-items: start;
+    text-align: left;
+  }
+  .two-col ul li { font-size: 0.65em; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================== SLIDE 1: TITLE ============================== -->
+<section class="title-slide">
+  <div class="divider" style="margin-top:1.5em"></div>
+  <h1>Software Engineering Issues in Interactive Installation Art</h1>
+  <div class="divider"></div>
+  <p class="authors">Anna Trifonova &amp; Letizia Jaccheri<br>
+  Norwegian University of Science and Technology (NTNU)</p>
+  <p class="meta">Algorithmic Art Course&middot; Paper Presentation</p>
+  <aside class="notes">
+    Welcome everyone. Today I'm presenting a paper that explores the intersection of two fields
+    that were born around the same time: software engineering and computer art. The paper examines
+    how SE practices apply - and sometimes struggle - when building interactive art installations.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 2: MOTIVATION ============================== -->
+<section>
+  <span class="section-label">Context</span>
+  <h2>Two Fields, One Origin Era</h2>
+  <div class="card-grid cols-2" style="max-width:750px; margin:0.6em auto 0;">
+    <div class="card">
+      <span class="card-icon">&#127912;</span>
+      <h4>Computer Art &mdash; 1965</h4>
+      <p>First exhibition at Technische Hochschule, Stuttgart. Same year: Howard Wise Gallery, New York.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#9881;&#65039;</span>
+      <h4>Software Engineering &mdash; 1968</h4>
+      <p>First SE conference in Garmisch, Germany (NATO). The term "software engineering" is coined.</p>
+    </div>
+  </div>
+  <div class="quote-block" style="max-width:700px; margin:0.7em auto 0;">
+    "Software engineering and computer art, blooming at the same time, have met several times, even if these relationships may not have been rendered explicit."
+    <cite>&mdash; Trifonova &amp; Jaccheri</cite>
+  </div>
+  <aside class="notes">
+    Both computer art and software engineering emerged in the 1960s. The first computer art
+    exhibition was in 1965 in Stuttgart, and the first SE conference was in 1968 in Garmisch.
+    Despite growing in parallel, the connections between them have rarely been made explicit.
+    This paper aims to bridge that gap, specifically for interactive installation art.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 3: WHAT IS INTERACTIVE INSTALLATION ART ============================== -->
+<section>
+  <span class="section-label">Background</span>
+  <h2>What is Interactive Installation Art?</h2>
+  <ul style="max-width:750px; margin:0.4em auto 0; font-size:0.72em;">
+    <li>A <strong>physical construction</strong> placed in a public space (gallery, park, museum)</li>
+    <li>Parts change over time: video, audio, mechanical movement</li>
+    <li>Changes are driven by <strong>spectator presence and actions</strong></li>
+    <li>Creation requires a <strong>multidisciplinary team</strong>: artists, constructors, HW designers, SW engineers, curators</li>
+    <li>Heavily <strong>dependent on software</strong> for controlling the system</li>
+  </ul>
+  <div style="text-align:center; margin-top:0.7em;">
+    <span style="font-size:0.45em; color:var(--text-secondary);">
+      The paper surveys <strong style="color:var(--accent-bright)">12 papers</strong> describing <strong style="color:var(--accent-bright)">23 installations</strong> exhibited worldwide (1989&ndash;2005)
+    </span>
+  </div>
+  <aside class="notes">
+    Interactive installation art is a subset of new media art. Think of a physical structure
+    in a gallery that responds to your movement, voice, or presence. These installations are
+    complex systems that rely heavily on software. The paper surveyed 12 academic papers
+    covering 23 real installations exhibited around the world.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 4: INTERACTIVITY ============================== -->
+<section>
+  <span class="section-label">Interactivity</span>
+  <h2>Three Perspectives on Interaction</h2>
+  <div class="card-grid cols-3" style="max-width:850px; margin:0.5em auto 0;">
+    <div class="card">
+      <span class="card-icon">&#128260;</span>
+      <h4>Interaction Rules</h4>
+      <p><strong style="color:var(--text-primary)">Static:</strong> fixed rules govern response.<br>
+      <strong style="color:var(--text-primary)">Dynamic:</strong> rules evolve over time (e.g., evolutionary algorithms).</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128588;</span>
+      <h4>Triggering Parameters</h4>
+      <p><strong style="color:var(--text-primary)">Environment:</strong> temperature, light.<br>
+      <strong style="color:var(--text-primary)">Audience:</strong> presence alone or intentional actions.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#127916;</span>
+      <h4>Content Origin</h4>
+      <p><strong style="color:var(--text-primary)">Predefined:</strong> artist-authored content.<br>
+      <strong style="color:var(--text-primary)">Generated:</strong> dynamically created or audience-contributed.</p>
+    </div>
+  </div>
+  <p style="font-size:0.48em; color:var(--text-secondary); margin-top:0.7em; text-align:center;">
+    Synthesized from Hannington &amp; Reed, Sommerer &amp; Mignonneau, and Edmonds et al.
+  </p>
+  <aside class="notes">
+    The authors synthesize three existing frameworks into three key perspectives on interactivity.
+    First, whether the interaction RULES are static or can change dynamically.
+    Second, WHAT triggers the interaction - environment factors like temperature, or audience actions.
+    Third, WHERE the content comes from - predefined by the artist or generated in real time, or even
+    contributed by the audience, like sending photos from their phones.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 5: AS SE PRODUCTS ============================== -->
+<section>
+  <span class="section-label">Mapping</span>
+  <h2>Installations as SE Products</h2>
+  <div class="flow-diagram">
+    <div class="flow-box">
+      <span class="flow-icon">&#128247;</span>
+      <div class="flow-title">Input</div>
+      <div class="flow-desc">Sensors, cameras,<br>audience actions</div>
+    </div>
+    <div class="flow-arrow">&#10230;</div>
+    <div class="flow-box accent-box">
+      <span class="flow-icon">&#128187;</span>
+      <div class="flow-title">Software Processing</div>
+      <div class="flow-desc">Digital processing,<br>interaction rules</div>
+    </div>
+    <div class="flow-arrow">&#10230;</div>
+    <div class="flow-box">
+      <span class="flow-icon">&#127926;</span>
+      <div class="flow-title">Output</div>
+      <div class="flow-desc">Video, audio,<br>mechanical motion</div>
+    </div>
+  </div>
+  <div class="quote-block" style="max-width:700px; margin:0.6em auto 0;">
+    "The technology for controlling the interactive installation artwork does not differ from the technology used for controlling industrial machines; what differs is that the artists require the technology to be more accessible."
+    <cite>&mdash; Machin, 2002</cite>
+  </div>
+  <aside class="notes">
+    The paper proposes that an interactive installation can be viewed as a classic software engineering
+    product: a black box that takes input, processes it, and produces output. The input comes from
+    sensors or audience actions, the software applies interaction rules, and the output is visual,
+    auditory, or physical. Machin points out that the underlying technology is similar to industrial
+    control systems - the key difference is that artists need it to be accessible for experimentation.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 6: STAKEHOLDERS ============================== -->
+<section>
+  <span class="section-label">Roles</span>
+  <h2>Project Stakeholders</h2>
+  <div class="stakeholder-row">
+    <div class="stakeholder">
+      <span class="s-icon">&#127912;</span>
+      <div class="s-role">Artist</div>
+      <div class="s-desc">The visionary and client. Defines the concept, message, and desired audience experience. Works intuitively and experimentally.</div>
+    </div>
+    <div class="stakeholder">
+      <span class="s-icon">&#128736;&#65039;</span>
+      <div class="s-role">Engineers</div>
+      <div class="s-desc">SW &amp; HW engineers translate artistic vision into formal requirements. Propose architecture, tools, and process models.</div>
+    </div>
+    <div class="stakeholder">
+      <span class="s-icon">&#128101;</span>
+      <div class="s-role">Audience</div>
+      <div class="s-desc">End users who become part of the art. Their actions and presence drive the interaction. Diverse: age, culture, intent.</div>
+    </div>
+  </div>
+  <p style="font-size:0.48em; color:var(--text-secondary); margin-top:0.8em;">
+    Unlike traditional SE: the "client" (artist) works <strong style="color:var(--accent-bright)">exploratorily</strong> rather than with explicit, fixed goals.
+  </p>
+  <aside class="notes">
+    Three key stakeholders. The ARTIST is the visionary, the client. They have the creative idea
+    but may not have fully defined requirements. The ENGINEERS - software and hardware - must
+    translate that artistic vision into something implementable. And the AUDIENCE are the end users,
+    but unlike typical software users, they literally become part of the artwork through their interaction.
+    The key tension: artists work exploratorily and intuitively, while engineers prefer explicit specs.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 7: REQUIREMENTS ============================== -->
+<section>
+  <span class="section-label">SE Issue #1</span>
+  <h2>Requirements: The Hardest Part</h2>
+  <div class="two-col" style="max-width:850px; margin:0.4em auto 0;">
+    <div>
+      <ul>
+        <li><strong>Vague</strong> at the start &mdash; artists explore rather than specify</li>
+        <li><strong>Frequently changeable</strong> throughout the project</li>
+        <li>Usage context is "entirely absent or not well understood"</li>
+        <li>Audience diversity makes elicitation harder</li>
+        <li>Engineers must be <strong>proactive</strong> in proposing possibilities</li>
+      </ul>
+    </div>
+    <div>
+      <div class="quote-block" style="margin-top:0;">
+        "We find the greatest challenges in even identifying what the artist requires."
+        <cite>&mdash; Machin</cite>
+      </div>
+      <div class="quote-block">
+        "The emergent system specifications cannot be defined in sufficiently tangible terms till the very end of the project."
+        <cite>&mdash; Biswas &amp; Singh</cite>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Requirements are the single biggest challenge. Unlike business software where clients can
+    articulate needs, artists often work intuitively. Requirements are vague at the beginning,
+    change frequently, and sometimes can't be fully defined until the very end.
+    The paper stresses that software engineers must be ACTIVE participants in requirements
+    definition - suggesting what the technology makes possible, which then inspires the artist.
+    Also, the audience is extremely diverse - adults, children, different cultures - which makes
+    requirement elicitation even harder.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 8: ARCHITECTURE ============================== -->
+<section>
+  <span class="section-label">SE Issue #2</span>
+  <h2>Architecture &amp; Design</h2>
+  <div class="card-grid cols-2" style="max-width:800px; margin:0.5em auto 0;">
+    <div class="card">
+      <h4>Modular / Pipeline</h4>
+      <p>SwarmArt: pipeline architecture with dynamically configurable modules via a GUI. Output of one module feeds into the next.</p>
+    </div>
+    <div class="card">
+      <h4>Reuse of Existing Software</h4>
+      <p>Teams prefer integrating available components (swarm simulators, video servers) to reduce effort and cost.</p>
+    </div>
+    <div class="card">
+      <h4>Abstraction Layer for Artists</h4>
+      <p>Custom tools and simulators let artists experiment freely without deep programming knowledge (e.g., sculpture simulator with its own language).</p>
+    </div>
+    <div class="card">
+      <h4>Separation of Concerns</h4>
+      <p>Biswas &amp; Singh recommend splitting architecture into two parts: one for interactivity, one for core functionality.</p>
+    </div>
+  </div>
+  <div class="quote-block" style="max-width:700px; margin:0.6em auto 0;">
+    "In art and technology environments, we need environments for building environments."
+    <cite>&mdash; Edmonds et al.</cite>
+  </div>
+  <aside class="notes">
+    Architecture varies across projects but common patterns emerge. Pipeline or modular architectures
+    are popular - SwarmArt used a dynamically reconfigurable pipeline. Reuse is common to save
+    cost. A key insight is providing an ABSTRACTION LAYER for artists - a custom tool or simulator
+    so they can experiment without needing to code. Biswas and Singh recommend separating
+    the interactivity logic from core functionality. Edmonds captures it perfectly: in this domain,
+    you often need to build environments for building environments.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 9: EVALUATION & TESTING ============================== -->
+<section>
+  <span class="section-label">SE Issue #3</span>
+  <h2>Evaluation, Validation &amp; Testing</h2>
+  <div class="card-grid cols-3" style="max-width:850px; margin:0.4em auto 0;">
+    <div class="card">
+      <span class="card-icon">&#128694;</span>
+      <h4>Manual Walkthrough</h4>
+      <p>Trigger: developers walked through the space triggering all sensors before the opening.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128269;</span>
+      <h4>Heuristic Evaluation</h4>
+      <p>Nautilus: iterative expert reviews at different phases, with feedback driving design changes.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#127915;</span>
+      <h4>Real-World Exhibition</h4>
+      <p>"15 seconds of fame": robustness of face-detection tested live during the exhibition itself.</p>
+    </div>
+  </div>
+  <div class="quote-block" style="max-width:750px; margin:0.6em auto 0;">
+    "Children immediately understand that they are expected to play in the projection. Adults were examining and analyzing the system instead of actively interacting."
+    <cite>&mdash; Steinkamp</cite>
+  </div>
+  <p style="font-size:0.48em; color:var(--text-secondary); margin-top:0.3em;">
+    Early evaluation with diverse users is critical &mdash; age, culture, and intent affect interaction.
+  </p>
+  <aside class="notes">
+    Testing interactive installations is unique. For Trigger, developers manually walked through
+    the entire space, triggering every sensor and sequence before the artist did a final acceptance
+    walkthrough days before opening. Nautilus used iterative heuristic evaluation with potential
+    users at multiple phases. Some quality attributes like reliability were only testable during
+    actual exhibitions.
+
+    A fascinating finding from Steinkamp: children naturally played with the projections, but
+    adults stood back and analyzed instead of interacting. This was not what the artist intended,
+    and it was only discovered by observing real audiences. This is why early, diverse user
+    evaluation is essential.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 10: PROCESS MODELS ============================== -->
+<section>
+  <span class="section-label">SE Issue #4</span>
+  <h2>Process Models &amp; Project Management</h2>
+  <div class="two-col" style="max-width:850px; margin:0.4em auto 0;">
+    <div>
+      <h3 style="margin-top:0;">What Works</h3>
+      <ul>
+        <li><strong>Agile / Adaptive SD</strong> &mdash; handles vague, shifting requirements well</li>
+        <li><strong>Evolutionary Prototyping</strong> &mdash; build, get feedback, iterate until the artist is satisfied</li>
+        <li><strong>Human-Centered Design</strong> &mdash; users involved from early stages, not just final evaluation</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0;">Key Constraints</h3>
+      <ul>
+        <li><strong>Fixed deadline</strong> &mdash; the exhibition opening day is immovable</li>
+        <li><strong>Tight budgets</strong> &mdash; often publicly funded, relatively small</li>
+        <li><strong>New technologies</strong> &mdash; artists explore emerging tech, raising risk</li>
+        <li><strong>Dual workload</strong> &mdash; team members often have other duties</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quote-block" style="max-width:750px; margin:0.5em auto 0;">
+    "Creative artists do not necessarily follow 'analyze-model-design-build' trajectories like engineers. They iteratively and intuitively generate creative ideas and evolve their design."
+    <cite>&mdash; Biswas &amp; Singh</cite>
+  </div>
+  <aside class="notes">
+    Traditional waterfall models don't work here. The paper finds that Agile methods and
+    evolutionary prototyping are the best fit because requirements evolve continuously.
+    The key is to build a prototype, show it to the artist, get feedback, and iterate.
+
+    But there are real constraints. The exhibition opening is a hard, immovable deadline.
+    Budgets are tight. Artists want to explore cutting-edge technologies that the engineers
+    may not know well yet. And many team members have other duties - these projects
+    happen during artist-in-residence programs. Risk assessment is crucial.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 11: TOOLS ============================== -->
+<section>
+  <span class="section-label">Tools</span>
+  <h2>Development Tools Reported</h2>
+  <div class="tag-list" style="max-width:750px; margin:0.6em auto 0;">
+    <span class="tag commercial">3D Studio Max</span>
+    <span class="tag commercial">Maya</span>
+    <span class="tag commercial">Macromedia Flash</span>
+    <span class="tag commercial">Macromedia Director</span>
+    <span class="tag commercial">GigaStudio 160</span>
+    <span class="tag opensource">MAX/MSP</span>
+    <span class="tag opensource">OpenGL</span>
+    <span class="tag opensource">Breve Swarm Simulation</span>
+    <span class="tag opensource">Mobile Bristol Toolkit</span>
+    <span class="tag custom">Pfinder (MIT)</span>
+    <span class="tag custom">SoftVNS Video Toolkit</span>
+    <span class="tag custom">Sculpture Simulator</span>
+    <span class="tag custom">Mobile Experience Engine</span>
+    <span class="tag custom">Particle Dynamics</span>
+  </div>
+  <div style="display:flex; justify-content:center; gap:2em; margin-top:0.7em; font-size:0.42em;">
+    <span><span class="tag commercial" style="font-size:1em; padding:0.2em 0.6em;">&#8226;</span> Commercial</span>
+    <span><span class="tag opensource" style="font-size:1em; padding:0.2em 0.6em;">&#8226;</span> Free / Open Source</span>
+    <span><span class="tag custom" style="font-size:1em; padding:0.2em 0.6em;">&#8226;</span> Custom / Research</span>
+  </div>
+  <p style="font-size:0.45em; color:var(--text-secondary); margin-top:0.5em;">
+    Artists often use tools like Flash and MAX/MSP as their development environments.<br>
+    Engineers sometimes build custom abstraction layers for artists to experiment with.
+  </p>
+  <aside class="notes">
+    Here is the landscape of tools reported in the surveyed papers. There's a mix of commercial
+    products like Maya and Flash, free and open source tools like MAX/MSP and OpenGL, and
+    custom-built research tools. Interestingly, artists don't use traditional CASE tools. They
+    use tools like Flash and MAX/MSP as their development environments. In several cases,
+    engineers built custom tools specifically for the artists to experiment with.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 12: MISSING ISSUES ============================== -->
+<section>
+  <span class="section-label">Gap Analysis</span>
+  <h2>What the Literature Misses</h2>
+  <div class="card-grid cols-2" style="max-width:750px; margin:0.6em auto 0;">
+    <div class="card" style="text-align:center;">
+      <div class="big-number">2/3</div>
+      <h4>Software Maintenance</h4>
+      <p>Up to two-thirds of total SW cost falls on maintenance &mdash; yet <strong style="color:var(--text-primary)">no surveyed paper</strong> discusses it. Artists often evolve and re-exhibit installations over years.</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="big-number" style="font-size:1.8em;">OSS</div>
+      <h4>Open Source Software</h4>
+      <p>Also absent from the literature. OSS could offer free components, community support, and collaborative development &mdash; all valuable for tight-budget art projects.</p>
+    </div>
+  </div>
+  <p style="font-size:0.5em; color:var(--text-secondary); margin-top:0.6em;">
+    The authors suggest both topics deserve further investigation in this domain.
+  </p>
+  <aside class="notes">
+    The authors identify two glaring gaps in the literature. First, software MAINTENANCE - which
+    can account for up to two-thirds of total software cost - is not discussed in ANY of the
+    12 surveyed papers. This is surprising because artists frequently evolve their installations
+    and exhibit them on multiple occasions over years.
+
+    Second, OPEN SOURCE software is never mentioned. Given tight budgets, OSS could be
+    incredibly valuable: free components, community support, ongoing development.
+    The authors argue both topics deserve serious investigation.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 13: KEY TAKEAWAYS ============================== -->
+<section>
+  <span class="section-label">Summary</span>
+  <h2>Key Takeaways</h2>
+  <ul class="takeaway-list">
+    <li><strong>Requirements are the core challenge</strong> &mdash; they are vague, evolving, and hard to capture. Both artists and engineers must accept this reality and plan for it.</li>
+    <li><strong>Agile and prototyping fit best</strong> &mdash; iterative processes match the exploratory nature of artistic creation. Evolutionary prototyping helps bridge the communication gap.</li>
+    <li><strong>Architecture must enable flexibility</strong> &mdash; modular designs and abstraction layers let artists experiment without breaking the system.</li>
+    <li><strong>Evaluate early with real users</strong> &mdash; audience behavior is unpredictable and diverse. Testing during development prevents surprises at the exhibition.</li>
+    <li><strong>Maintenance and OSS are open questions</strong> &mdash; the literature largely ignores these, but they could significantly benefit the field.</li>
+  </ul>
+  <aside class="notes">
+    To wrap up: five key takeaways from this paper.
+    One, requirements are THE core challenge and everyone must plan around their fluidity.
+    Two, agile and prototyping work best because artists work iteratively and intuitively.
+    Three, architecture needs to be flexible - modular, with abstraction layers for artists.
+    Four, test early and with diverse real users - you can't predict how people will interact.
+    Five, maintenance and open source are largely unexplored opportunities in this field.
+  </aside>
+</section>
+
+<!-- ============================== SLIDE 14: QUESTIONS ============================== -->
+<section class="end-slide">
+  <div class="divider" style="margin-top:2em;"></div>
+  <h2>Thank You</h2>
+  <div class="divider"></div>
+  <p style="margin-top:0.8em;">Questions &amp; Discussion</p>
+  <p style="font-size:0.45em; color:var(--accent); margin-top:2em;">
+    Trifonova, A. &amp; Jaccheri, L. (2008). "Software Engineering Issues in Interactive Installation Art."<br>
+    Submitted for DIS 2008, Cape Town, South Africa.
+  </p>
+  <aside class="notes">
+    Thank you for listening. I'm happy to take any questions or discuss the ideas from this paper.
+  </aside>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  transition: 'slide',
+  transitionSpeed: 'default',
+  backgroundTransition: 'fade',
+  center: true,
+  width: 1200,
+  height: 700,
+  margin: 0.08,
+  pdfSeparateFragments: false,
+});
+</script>
+</body>
+</html>
